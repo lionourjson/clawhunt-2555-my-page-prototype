@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>会员空间平台 · 「我的」页可点击原型 (S1-PROTO-031)</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --primary: #0052d9;
+      --primary-soft: #ecf2fe;
+      --text: #1d2129;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #00a870;
+      --warning: #ed7b2f;
+      --danger: #e34d59;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #e9edf4;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .toolbar {
+      width: 100%;
+      max-width: 960px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .phone {
+      width: 390px;
+      min-height: 780px;
+      background: var(--bg);
+      border-radius: 28px;
+      border: 8px solid #1f2937;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .status-bar {
+      background: #fff;
+      padding: 8px 18px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-bar {
+      background: #fff;
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-title { font-size: 16px; font-weight: 600; }
+    .nav-back {
+      border: none;
+      background: none;
+      color: var(--primary);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0052d9, #3b82f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .profile-meta { flex: 1; }
+    .profile-name { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .badge-gold { background: #fef3c7; color: #b45309; }
+    .badge-verified { background: #e6f7f0; color: var(--success); }
+    .badge-unverified { background: #fff1f0; color: var(--danger); }
+    .badge-pending { background: #fff7ed; color: var(--warning); }
+    .subtext { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .cta-verify {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .member-card-banner {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .qr-mini {
+      width: 40px;
+      height: 40px;
+      background: #fff;
+      color: #111;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .quota-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .quota-item {
+      background: var(--primary-soft);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .quota-val { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .quota-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .menu-list { display: flex; flex-direction: column; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .list-row {
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .empty-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .qr-large {
+      width: 180px;
+      height: 180px;
+      margin: 14px auto;
+      border: 8px solid #111827;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: repeating-linear-gradient(45deg, #f3f4f6, #f3f4f6 10px, #ffffff 10px, #ffffff 20px);
+    }
+    .switch {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <strong>视角：</strong>
+      <button class="btn" id="btn-role-admin" onclick="setRole('admin')">企业管理员</button>
+      <button class="btn" id="btn-role-member" onclick="setRole('member')">普通成员</button>
+      <strong>认证：</strong>
+      <button class="btn" id="btn-ver-1" onclick="setVerified(true)">已认证</button>
+      <button class="btn" id="btn-ver-0" onclick="setVerified(false)">未认证</button>
+      <strong>状态：</strong>
+      <button class="btn" id="btn-state-normal" onclick="setStateMode('normal')">正常</button>
+      <button class="btn" id="btn-state-loading" onclick="setStateMode('loading')">加载中</button>
+      <button class="btn" id="btn-state-error" onclick="setStateMode('error')">网络异常</button>
+    </div>
+    <div class="toolbar-group">
+      <button class="btn" onclick="go('mine')">我的主页</button>
+      <button class="btn" onclick="go('card')">会员卡</button>
+      <button class="btn" onclick="go('quota')">权益明细</button>
+      <button class="btn" onclick="go('registrations')">我的报名</button>
+      <button class="btn" onclick="go('members')">成员管理</button>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="status-bar">
+      <span>21:40</span>
+      <span>pages/mine/index</span>
+      <span>5G 100%</span>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-back" id="nav-back" onclick="go('mine')">← 返回</button>
+      <div class="nav-title" id="nav-title">我的</div>
+      <span style="width:42px;"></span>
+    </div>
+    <div class="content" id="app-content"></div>
+  </div>
+
+  <script>
+    const state = {
+      role: 'admin',       // 'admin' | 'member'
+      verified: true,      // true | false
+      mode: 'normal',      // 'normal' | 'loading' | 'error'
+      view: 'mine',        // 'mine' | 'card' | 'quota' | 'registrations' | 'connections' | 'posts' | 'favorites' | 'members' | 'privacy' | 'feedback' | 'about'
+      regTab: 'upcoming',  // 'upcoming' | 'ended' | 'cancelled'
+      connTab: 'ongoing',  // 'ongoing' | 'done'
+      inviteCode: 'INV-883920',
+      privacyMap: true,
+      privacyRecommend: true,
+      members: [
+        { id: 'm1', name: '孙七（虚构）', title: '运营总监', role: '企业管理员', status: 'active' },
+        { id: 'm2', name: '周八（虚构）', title: '市场经理', role: '普通成员', status: 'active' },
+        { id: 'm3', name: '吴九（虚构）', title: '产品专员', role: '待审核加入申请', status: 'pending' }
+      ]
+    };
+
+    function parseQuery() {
+      const q = new URLSearchParams(location.search);
+      if (q.get('role') === 'member' || q.get('role') === 'admin') state.role = q.get('role');
+      if (q.get('verified') === '0') state.verified = false;
+      if (q.get('verified') === '1') state.verified = true;
+      if (q.get('view')) state.view = q.get('view');
+      if (q.get('tab')) state.regTab = q.get('tab');
+      if (q.get('mode')) state.mode = q.get('mode');
+    }
+
+    function setRole(role) {
+      state.role = role;
+      if (role === 'member' && state.view === 'members') state.view = 'mine';
+      render();
+    }
+    function setVerified(v) { state.verified = v; render(); }
+    function setStateMode(m) { state.mode = m; render(); }
+    function go(view) { state.view = view; render(); }
+    function setRegTab(tab) { state.regTab = tab; render(); }
+    function setConnTab(tab) { state.connTab = tab; render(); }
+
+    function approveMember(id) {
+      const m = state.members.find(x => x.id === id);
+      if (m) { m.status = 'active'; m.role = '普通成员'; }
+      render();
+    }
+    function removeMember(id) {
+      state.members = state.members.filter(x => x.id !== id);
+      render();
+    }
+    function generateInvite() {
+      state.inviteCode = 'INV-' + Math.floor(100000 + Math.random() * 900000);
+      render();
+    }
+
+    function syncToolbar() {
+      document.getElementById('btn-role-admin').classList.toggle('active', state.role === 'admin');
+      document.getElementById('btn-role-member').classList.toggle('active', state.role === 'member');
+      document.getElementById('btn-ver-1').classList.toggle('active', state.verified);
+      document.getElementById('btn-ver-0').classList.toggle('active', !state.verified);
+      document.getElementById('btn-state-normal').classList.toggle('active', state.mode === 'normal');
+      document.getElementById('btn-state-loading').classList.toggle('active', state.mode === 'loading');
+      document.getElementById('btn-state-error').classList.toggle('active', state.mode === 'error');
+    }
+
+    function renderMine() {
+      const userName = state.role === 'admin' ? '孙七（虚构）' : '周八（虚构）';
+      const userTitle = state.role === 'admin' ? '运营总监 · 管理员' : '市场经理 · 成员';
+      const authBadge = state.verified
+        ? '<span class="badge badge-verified">企业已认证</span>'
+        : '<span class="badge badge-unverified">未认证</span>';
+
+      const verifyAction = state.verified
+        ? ''
+        : '<button class="cta-verify" id="btn-go-verify" onclick="alert(\'跳转企业认证页（占位）\')">去认证</button>';
+
+      const quotaSection = state.verified ? `
+        <div class="card" id="quota-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;">企业权益余量</strong>
+            <span class="subtext" style="cursor:pointer;color:var(--primary);" onclick="go('quota')">明细 ›</span>
+          </div>
+          <div class="quota-grid">
+            <div class="quota-item" onclick="go('quota')">
+              <div class="quota-val">18 / 30</div>
+              <div class="quota-label">会议室小时</div>
+            </div>
+            <div class="quota-item" onclick="go('quota')">
+              <div class="quota-val">6 / 10</div>
+              <div class="quota-label">活动名额</div>
+            </div>
+            <div class="quota-item" onclick="go('quota')">
+              <div class="quota-val">12 / 20</div>
+              <div class="quota-label">访客次数</div>
+            </div>
+          </div>
+        </div>` : '';
+
+      const memberManageItem = state.role === 'admin'
+        ? `<div class="menu-item" id="menu-member-manage" onclick="go('members')"><span>企业成员管理</span><span class="subtext">管理员专属 ›</span></div>`
+        : '';
+
+      return `
+        <div class="card">
+          <div class="profile-head">
+            <div class="avatar">${userName.slice(0,1)}</div>
+            <div class="profile-meta">
+              <div class="profile-name">
+                <span>${userName}</span>
+                <span class="badge badge-gold">钻石会员</span>
+                ${authBadge}
+              </div>
+              <div class="subtext">${userTitle}</div>
+              <div class="subtext">所属企业：示例智能科技有限公司</div>
+            </div>
+            ${verifyAction}
+          </div>
+          <div class="member-card-banner" onclick="go('card')">
+            <div>
+              <div style="font-size:14px;font-weight:600;">电子会员卡</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">门禁通行与活动签到 · 每 30 秒刷新</div>
+            </div>
+            <div class="qr-mini">QR</div>
+          </div>
+        </div>
+        ${quotaSection}
+        <div class="card menu-list">
+          <div class="menu-item" onclick="go('registrations')"><span>我的报名</span><span class="subtext">3 个标签 ›</span></div>
+          <div class="menu-item" onclick="go('connections')"><span>我的对接</span><span class="subtext">进行中 / 已完成 ›</span></div>
+          <div class="menu-item" onclick="go('posts')"><span>我的发布</span><span class="subtext">动态与资源 ›</span></div>
+          <div class="menu-item" onclick="go('favorites')"><span>我的收藏</span><span class="subtext">›</span></div>
+          ${memberManageItem}
+          <div class="menu-item" onclick="go('privacy')"><span>隐私设置</span><span class="subtext">›</span></div>
+          <div class="menu-item" onclick="go('feedback')"><span>意见反馈</span><span class="subtext">›</span></div>
+          <div class="menu-item" onclick="go('about')"><span>关于</span><span class="subtext">v1.0.0 ›</span></div>
+        </div>
+      `;
+    }
+
+    function renderSubView() {
+      if (state.mode === 'loading') {
+        return `<div class="card empty-box">正在加载数据，请稍候...</div>`;
+      }
+      if (state.mode === 'error') {
+        return `<div class="card empty-box">网络异常，请检查网络后重试。<br><br><button class="btn" onclick="setStateMode('normal')">重新加载</button></div>`;
+      }
+      switch (state.view) {
+        case 'card':
+          return `
+            <div class="card" style="text-align:center;">
+              <div style="font-weight:700;font-size:16px;">电子会员卡</div>
+              <div class="subtext">示例智能科技有限公司 · 钻石会员</div>
+              <div class="qr-large">门禁/签到二维码占位</div>
+              <div class="badge badge-verified">每 30 秒自动刷新</div>
+              <div class="subtext" style="margin-top:10px;">卡号：MC-2026-0098（虚构）</div>
+            </div>`;
+        case 'quota':
+          return `
+            <div class="card">
+              <div style="font-weight:700;margin-bottom:8px;">企业权益使用明细（占位页）</div>
+              <div class="list-row"><div><div>会议室预约（B302）</div><div class="subtext">2026-12-10 14:00-16:00</div></div><strong>-2 小时</strong></div>
+              <div class="list-row"><div><div>产业沙龙活动报名</div><div class="subtext">2026-12-08 孙七（虚构）</div></div><strong>-1 名额</strong></div>
+              <div class="list-row"><div><div>园区访客通行</div><div class="subtext">2026-12-05 来访登记</div></div><strong>-1 次</strong></div>
+            </div>`;
+        case 'registrations': {
+          const tabContent = state.regTab === 'upcoming'
+            ? `<div class="card">
+                <div class="list-row"><div><div>AI 产业资源对接峰会</div><div class="subtext">2026-12-18 14:00 · 3 楼报告厅</div></div><span class="badge badge-verified">即将开始</span></div>
+                <div class="list-row"><div><div>出海合规专题闭门会</div><div class="subtext">2026-12-22 10:00 · A201</div></div><span class="badge badge-verified">即将开始</span></div>
+              </div>`
+            : state.regTab === 'ended'
+            ? `<div class="card">
+                <div class="list-row"><div><div>智能制造供需沙龙</div><div class="subtext">2026-11-28 15:00 · 已签到</div></div><span class="badge badge-gold">已结束</span></div>
+              </div>`
+            : `<div class="card empty-box" id="reg-empty-state">暂无已取消的报名记录</div>`;
+          return `
+            <div class="tabs">
+              <button class="tab-btn ${state.regTab==='upcoming'?'active':''}" onclick="setRegTab('upcoming')">即将开始</button>
+              <button class="tab-btn ${state.regTab==='ended'?'active':''}" onclick="setRegTab('ended')">已结束</button>
+              <button class="tab-btn ${state.regTab==='cancelled'?'active':''}" onclick="setRegTab('cancelled')">已取消</button>
+            </div>
+            ${tabContent}`;
+        }
+        case 'connections':
+          return `
+            <div class="tabs">
+              <button class="tab-btn ${state.connTab==='ongoing'?'active':''}" onclick="setConnTab('ongoing')">进行中</button>
+              <button class="tab-btn ${state.connTab==='done'?'active':''}" onclick="setConnTab('done')">已完成</button>
+            </div>
+            <div class="card">
+              ${state.connTab === 'ongoing'
+                ? '<div class="list-row"><div><div>华东算力合作需求对接</div><div class="subtext">对方：星辰云科（虚构）</div></div><span class="badge badge-pending">沟通中</span></div>'
+                : '<div class="empty-box">暂无已完成的对接记录</div>'}
+            </div>`;
+        case 'posts':
+          return `
+            <div class="card">
+              <div class="list-row"><div><div>【资源】开放工业视觉质检能力</div><div class="subtext">发布于 2026-12-09</div></div><span class="badge badge-verified">已通过</span></div>
+              <div class="list-row"><div><div>【动态】寻找华南供应链伙伴</div><div class="subtext">发布于 2026-12-11</div></div><span class="badge badge-pending">审核中</span></div>
+            </div>`;
+        case 'favorites':
+          return `
+            <div class="card">
+              <div class="list-row"><div><div>政策申报一站式服务包</div><div class="subtext">企业服务 · 已收藏</div></div><span class="subtext">›</span></div>
+            </div>`;
+        case 'members':
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong>邀请新成员</strong>
+                <button class="btn active" onclick="generateInvite()">生成邀请卡片</button>
+              </div>
+              <div class="subtext">邀请码卡片：<strong>${state.inviteCode}</strong>（24 小时内有效）</div>
+            </div>
+            <div class="card">
+              <strong style="font-size:14px;">企业成员列表与审核</strong>
+              ${state.members.map(m => `
+                <div class="list-row">
+                  <div>
+                    <div>${m.name} <span class="subtext">${m.title}</span></div>
+                    <div class="subtext">${m.role}</div>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    ${m.status === 'pending' ? `<button class="btn active" onclick="approveMember('${m.id}')">通过</button>` : ''}
+                    ${m.id !== 'm1' ? `<button class="btn" onclick="removeMember('${m.id}')">移除</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>`;
+        case 'privacy':
+          return `
+            <div class="card">
+              <div class="switch">
+                <span>是否在资源地图展示</span>
+                <input type="checkbox" ${state.privacyMap?'checked':''} onchange="state.privacyMap=this.checked" />
+              </div>
+              <div class="switch">
+                <span>是否允许被推荐给其他会员</span>
+                <input type="checkbox" ${state.privacyRecommend?'checked':''} onchange="state.privacyRecommend=this.checked" />
+              </div>
+            </div>`;
+        case 'feedback':
+          return `
+            <div class="card">
+              <div style="font-weight:600;margin-bottom:8px;">意见反馈</div>
+              <textarea rows="4" placeholder="请输入您的建议或问题..."></textarea>
+              <button class="btn active" style="margin-top:10px;width:100%;" onclick="alert('感谢反馈（占位）')">提交反馈</button>
+            </div>`;
+        case 'about':
+          return `
+            <div class="card">
+              <div style="font-weight:700;">会员空间平台小程序</div>
+              <div class="subtext" style="margin-top:6px;">版本：v1.0.0</div>
+              <div class="subtext">协议：用户服务协议 · 隐私保护指引</div>
+            </div>`;
+        default:
+          return renderMine();
+      }
+    }
+
+    function render() {
+      syncToolbar();
+      const titles = {
+        mine: '我的', card: '电子会员卡', quota: '权益使用明细', registrations: '我的报名',
+        connections: '我的对接', posts: '我的发布', favorites: '我的收藏',
+        members: '企业成员管理', privacy: '隐私设置', feedback: '意见反馈', about: '关于'
+      };
+      document.getElementById('nav-title').textContent = titles[state.view] || '我的';
+      document.getElementById('nav-back').style.visibility = state.view === 'mine' ? 'hidden' : 'visible';
+      document.getElementById('app-content').innerHTML = state.view === 'mine' ? renderMine() : renderSubView();
+    }
+
+    parseQuery();
+    render();
+  </script>
+</body>
+</html>
