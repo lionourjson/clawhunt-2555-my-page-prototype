@@ -37,7 +37,7 @@ def test_prototype_contains_required_views_and_acceptance_elements():
     assert "已取消" in html
     assert "暂无已取消的报名记录" in html
 
-    # All secondary menus + privacy + loading/error states
+    # All secondary menus + privacy + empty/loading/error states
     for item in ["我的对接", "我的发布", "我的收藏", "隐私设置", "意见反馈", "关于"]:
         assert item in html
     assert "是否在资源地图展示" in html
@@ -45,6 +45,27 @@ def test_prototype_contains_required_views_and_acceptance_elements():
     assert "正在加载数据" in html
     assert "网络异常" in html
 
-    # Interaction spec exists
+    # Empty state toggle & per-list empty states for every secondary list view
+    assert "btn-state-empty" in html
+    assert "setStateMode('empty')" in html
+    for empty_text in [
+        "暂无权益使用明细记录",
+        "暂无即将开始的报名记录",
+        "暂无已结束的报名记录",
+        "暂无已取消的报名记录",
+        "暂无进行中的对接记录",
+        "暂无已完成的对接记录",
+        "暂无发布的动态或资源",
+        "暂无收藏内容",
+        "暂无企业成员或待审核申请",
+    ]:
+        assert empty_text in html
+
+    # Interaction spec exists and documents empty states
     spec = SPEC_PATH.read_text(encoding="utf-8")
     assert "pages/mine/index" in spec
+    assert "mode=empty" in spec
+    assert "暂无权益使用明细记录" in spec
+    assert "暂无发布的动态或资源" in spec
+    assert "暂无收藏内容" in spec
+    assert "暂无企业成员或待审核申请" in spec

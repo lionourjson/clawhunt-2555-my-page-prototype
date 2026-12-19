@@ -276,6 +276,7 @@
       <button class="btn" id="btn-ver-0" onclick="setVerified(false)">未认证</button>
       <strong>状态：</strong>
       <button class="btn" id="btn-state-normal" onclick="setStateMode('normal')">正常</button>
+      <button class="btn" id="btn-state-empty" onclick="setStateMode('empty')">空态</button>
       <button class="btn" id="btn-state-loading" onclick="setStateMode('loading')">加载中</button>
       <button class="btn" id="btn-state-error" onclick="setStateMode('error')">网络异常</button>
     </div>
@@ -284,6 +285,9 @@
       <button class="btn" onclick="go('card')">会员卡</button>
       <button class="btn" onclick="go('quota')">权益明细</button>
       <button class="btn" onclick="go('registrations')">我的报名</button>
+      <button class="btn" onclick="go('connections')">我的对接</button>
+      <button class="btn" onclick="go('posts')">我的发布</button>
+      <button class="btn" onclick="go('favorites')">我的收藏</button>
       <button class="btn" onclick="go('members')">成员管理</button>
     </div>
   </div>
@@ -306,7 +310,7 @@
     const state = {
       role: 'admin',       // 'admin' | 'member'
       verified: true,      // true | false
-      mode: 'normal',      // 'normal' | 'loading' | 'error'
+      mode: 'normal',      // 'normal' | 'empty' | 'loading' | 'error'
       view: 'mine',        // 'mine' | 'card' | 'quota' | 'registrations' | 'connections' | 'posts' | 'favorites' | 'members' | 'privacy' | 'feedback' | 'about'
       regTab: 'upcoming',  // 'upcoming' | 'ended' | 'cancelled'
       connTab: 'ongoing',  // 'ongoing' | 'done'
@@ -326,8 +330,11 @@
       if (q.get('verified') === '0') state.verified = false;
       if (q.get('verified') === '1') state.verified = true;
       if (q.get('view')) state.view = q.get('view');
-      if (q.get('tab')) state.regTab = q.get('tab');
-      if (q.get('mode')) state.mode = q.get('mode');
+      const tab = q.get('tab');
+      if (tab === 'upcoming' || tab === 'ended' || tab === 'cancelled') state.regTab = tab;
+      if (tab === 'ongoing' || tab === 'done') state.connTab = tab;
+      const mode = q.get('mode');
+      if (mode === 'normal' || mode === 'empty' || mode === 'loading' || mode === 'error') state.mode = mode;
     }
 
     function setRole(role) {
@@ -361,6 +368,7 @@
       document.getElementById('btn-ver-1').classList.toggle('active', state.verified);
       document.getElementById('btn-ver-0').classList.toggle('active', !state.verified);
       document.getElementById('btn-state-normal').classList.toggle('active', state.mode === 'normal');
+      document.getElementById('btn-state-empty').classList.toggle('active', state.mode === 'empty');
       document.getElementById('btn-state-loading').classList.toggle('active', state.mode === 'loading');
       document.getElementById('btn-state-error').classList.toggle('active', state.mode === 'error');
     }
@@ -439,6 +447,17 @@
       `;
     }
 
+    function renderEmptyBox(id, title, desc, showRestore = true) {
+      const restoreBtn = showRestore
+        ? `<div style="margin-top:12px;"><button class="btn" onclick="setStateMode('normal')">恢复示例数据</button></div>`
+        : '';
+      return `<div class="empty-box" id="${id}">
+        <div style="font-weight:600;color:var(--text);margin-bottom:4px;">${title}</div>
+        <div>${desc}</div>
+        ${restoreBtn}
+      </div>`;
+    }
+
     function renderSubView() {
       if (state.mode === 'loading') {
         return `<div class="card empty-box">正在加载数据，请稍候...</div>`;
@@ -446,6 +465,7 @@
       if (state.mode === 'error') {
         return `<div class="card empty-box">网络异常，请检查网络后重试。<br><br><button class="btn" onclick="setStateMode('normal')">重新加载</button></div>`;
       }
+      const isEmpty = state.mode === 'empty';
       switch (state.view) {
         case 'card':
           return `
@@ -460,21 +480,30 @@
           return `
             <div class="card">
               <div style="font-weight:700;margin-bottom:8px;">企业权益使用明细（占位页）</div>
-              <div class="list-row"><div><div>会议室预约（B302）</div><div class="subtext">2026-12-10 14:00-16:00</div></div><strong>-2 小时</strong></div>
-              <div class="list-row"><div><div>产业沙龙活动报名</div><div class="subtext">2026-12-08 孙七（虚构）</div></div><strong>-1 名额</strong></div>
-              <div class="list-row"><div><div>园区访客通行</div><div class="subtext">2026-12-05 来访登记</div></div><strong>-1 次</strong></div>
+              ${isEmpty
+                ? renderEmptyBox('quota-empty-state', '暂无权益使用明细记录', '本周期尚未产生会议室、活动名额或访客扣减记录')
+                : `<div class="list-row"><div><div>会议室预约（B302）</div><div class="subtext">2026-12-10 14:00-16:00</div></div><strong>-2 小时</strong></div>
+                   <div class="list-row"><div><div>产业沙龙活动报名</div><div class="subtext">2026-12-08 孙七（虚构）</div></div><strong>-1 名额</strong></div>
+                   <div class="list-row"><div><div>园区访客通行</div><div class="subtext">2026-12-05 来访登记</div></div><strong>-1 次</strong></div>`}
             </div>`;
         case 'registrations': {
-          const tabContent = state.regTab === 'upcoming'
-            ? `<div class="card">
-                <div class="list-row"><div><div>AI 产业资源对接峰会</div><div class="subtext">2026-12-18 14:00 · 3 楼报告厅</div></div><span class="badge badge-verified">即将开始</span></div>
-                <div class="list-row"><div><div>出海合规专题闭门会</div><div class="subtext">2026-12-22 10:00 · A201</div></div><span class="badge badge-verified">即将开始</span></div>
-              </div>`
-            : state.regTab === 'ended'
-            ? `<div class="card">
-                <div class="list-row"><div><div>智能制造供需沙龙</div><div class="subtext">2026-11-28 15:00 · 已签到</div></div><span class="badge badge-gold">已结束</span></div>
-              </div>`
-            : `<div class="card empty-box" id="reg-empty-state">暂无已取消的报名记录</div>`;
+          let tabContent = '';
+          if (state.regTab === 'upcoming') {
+            tabContent = isEmpty
+              ? `<div class="card">${renderEmptyBox('reg-empty-state', '暂无即将开始的报名记录', '前往活动中心报名后将展示在此处')}</div>`
+              : `<div class="card">
+                  <div class="list-row"><div><div>AI 产业资源对接峰会</div><div class="subtext">2026-12-18 14:00 · 3 楼报告厅</div></div><span class="badge badge-verified">即将开始</span></div>
+                  <div class="list-row"><div><div>出海合规专题闭门会</div><div class="subtext">2026-12-22 10:00 · A201</div></div><span class="badge badge-verified">即将开始</span></div>
+                </div>`;
+          } else if (state.regTab === 'ended') {
+            tabContent = isEmpty
+              ? `<div class="card">${renderEmptyBox('reg-empty-state', '暂无已结束的报名记录', '历史参与的活动记录将归档在此处')}</div>`
+              : `<div class="card">
+                  <div class="list-row"><div><div>智能制造供需沙龙</div><div class="subtext">2026-11-28 15:00 · 已签到</div></div><span class="badge badge-gold">已结束</span></div>
+                </div>`;
+          } else {
+            tabContent = `<div class="card">${renderEmptyBox('reg-empty-state', '暂无已取消的报名记录', '主动取消或审核未通过的报名将展示在此处', isEmpty)}</div>`;
+          }
           return `
             <div class="tabs">
               <button class="tab-btn ${state.regTab==='upcoming'?'active':''}" onclick="setRegTab('upcoming')">即将开始</button>
@@ -483,40 +512,38 @@
             </div>
             ${tabContent}`;
         }
-        case 'connections':
+        case 'connections': {
+          const connContent = state.connTab === 'ongoing'
+            ? (isEmpty
+                ? renderEmptyBox('conn-empty-state', '暂无进行中的对接记录', '在资源大厅发起供需对接后将展示在此处')
+                : '<div class="list-row"><div><div>华东算力合作需求对接</div><div class="subtext">对方：星辰云科（虚构）</div></div><span class="badge badge-pending">沟通中</span></div>')
+            : renderEmptyBox('conn-empty-state', '暂无已完成的对接记录', '确认达成或结束的对接将归档在此处', isEmpty);
           return `
             <div class="tabs">
               <button class="tab-btn ${state.connTab==='ongoing'?'active':''}" onclick="setConnTab('ongoing')">进行中</button>
               <button class="tab-btn ${state.connTab==='done'?'active':''}" onclick="setConnTab('done')">已完成</button>
             </div>
-            <div class="card">
-              ${state.connTab === 'ongoing'
-                ? '<div class="list-row"><div><div>华东算力合作需求对接</div><div class="subtext">对方：星辰云科（虚构）</div></div><span class="badge badge-pending">沟通中</span></div>'
-                : '<div class="empty-box">暂无已完成的对接记录</div>'}
-            </div>`;
+            <div class="card">${connContent}</div>`;
+        }
         case 'posts':
           return `
             <div class="card">
-              <div class="list-row"><div><div>【资源】开放工业视觉质检能力</div><div class="subtext">发布于 2026-12-09</div></div><span class="badge badge-verified">已通过</span></div>
-              <div class="list-row"><div><div>【动态】寻找华南供应链伙伴</div><div class="subtext">发布于 2026-12-11</div></div><span class="badge badge-pending">审核中</span></div>
+              ${isEmpty
+                ? renderEmptyBox('posts-empty-state', '暂无发布的动态或资源', '您发布的供需资源与动态及其审核状态将展示在此处')
+                : `<div class="list-row"><div><div>【资源】开放工业视觉质检能力</div><div class="subtext">发布于 2026-12-09</div></div><span class="badge badge-verified">已通过</span></div>
+                   <div class="list-row"><div><div>【动态】寻找华南供应链伙伴</div><div class="subtext">发布于 2026-12-11</div></div><span class="badge badge-pending">审核中</span></div>`}
             </div>`;
         case 'favorites':
           return `
             <div class="card">
-              <div class="list-row"><div><div>政策申报一站式服务包</div><div class="subtext">企业服务 · 已收藏</div></div><span class="subtext">›</span></div>
+              ${isEmpty
+                ? renderEmptyBox('favorites-empty-state', '暂无收藏内容', '收藏的资源、活动与企业服务将展示在此处')
+                : `<div class="list-row"><div><div>政策申报一站式服务包</div><div class="subtext">企业服务 · 已收藏</div></div><span class="subtext">›</span></div>`}
             </div>`;
-        case 'members':
-          return `
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <strong>邀请新成员</strong>
-                <button class="btn active" onclick="generateInvite()">生成邀请卡片</button>
-              </div>
-              <div class="subtext">邀请码卡片：<strong>${state.inviteCode}</strong>（24 小时内有效）</div>
-            </div>
-            <div class="card">
-              <strong style="font-size:14px;">企业成员列表与审核</strong>
-              ${state.members.map(m => `
+        case 'members': {
+          const memberRows = (isEmpty || state.members.length === 0)
+            ? renderEmptyBox('members-empty-state', '暂无企业成员或待审核申请', '可点击上方「生成邀请卡片」邀请企业同事加入', isEmpty)
+            : state.members.map(m => `
                 <div class="list-row">
                   <div>
                     <div>${m.name} <span class="subtext">${m.title}</span></div>
@@ -527,8 +554,20 @@
                     ${m.id !== 'm1' ? `<button class="btn" onclick="removeMember('${m.id}')">移除</button>` : ''}
                   </div>
                 </div>
-              `).join('')}
+              `).join('');
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong>邀请新成员</strong>
+                <button class="btn active" onclick="generateInvite()">生成邀请卡片</button>
+              </div>
+              <div class="subtext">邀请码卡片：<strong>${state.inviteCode}</strong>（24 小时内有效）</div>
+            </div>
+            <div class="card">
+              <strong style="font-size:14px;">企业成员列表与审核</strong>
+              ${memberRows}
             </div>`;
+        }
         case 'privacy':
           return `
             <div class="card">
